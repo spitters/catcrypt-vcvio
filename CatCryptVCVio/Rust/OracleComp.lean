@@ -5,8 +5,8 @@ Authors: Quang Dao
 
 A copy of VCVio's `Interop/Rust/Common.lean` and `Interop/Rust/Run.lean` (Verified-zkEVM/VCVio,
 main 8275ec2) in the namespace `CatCrypt.VCVio.Rust`. It does not import VCVio's `Interop`
-package, whose `Aeneas.Std.RustM` cannot share an import closure with hax-lean's
-`Aeneas.Std.RustM`.
+package, whose `HaxLean.Aeneas.Std.RustM` cannot share an import closure with hax-lean's
+`HaxLean.Aeneas.Std.RustM`.
 -/
 
 module

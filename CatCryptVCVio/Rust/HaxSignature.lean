@@ -11,7 +11,7 @@ public import CatCryptVCVio.Rust.Signature
 /-!
 # hax-lean's `RustM` as programs of the Rust-effect signature
 
-hax-lean reads extracted Rust code into the result monad `RustM` (`Aeneas.Std.RustM`: a value,
+hax-lean reads extracted Rust code into the result monad `RustM` (`HaxLean.Aeneas.Std.RustM`: a value,
 a failure or divergence). This module reads such a computation as a program of the Rust-effect
 signature `rustSig`: a value is `pure`, a failure is the failure operation at the corresponding
 error and divergence is the divergence operation. The map `toRustProg` is a monad morphism, and
@@ -98,13 +98,13 @@ theorem interpFail_toRustProg (x : RustM α) :
 
 /-- The errors of `RustOracleComp` as hax-lean errors: `undef` to `undef` and every other
 error to `panic`. -/
-def haxOfError : Error → Aeneas.Std.Error
+def haxOfError : Error → HaxLean.Aeneas.Std.Error
   | .undef => .undef
   | _ => .panic
 
 /-- `haxOfError` is a left inverse of `errorOfHax`. -/
 @[simp]
-theorem haxOfError_errorOfHax (e : Aeneas.Std.Error) : haxOfError (errorOfHax e) = e := by
+theorem haxOfError_errorOfHax (e : HaxLean.Aeneas.Std.Error) : haxOfError (errorOfHax e) = e := by
   cases e <;> rfl
 
 namespace RustProg

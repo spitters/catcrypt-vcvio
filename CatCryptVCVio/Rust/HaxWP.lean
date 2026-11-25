@@ -67,7 +67,7 @@ theorem wp_liftRustM_ok (v : α) (post : α → Prop) (epost : EStack⟨Error �
 /-- A lifted failure satisfies the necessary weakest precondition exactly when its error kind
 satisfies the panic postcondition. -/
 @[simp]
-theorem wp_liftRustM_fail (e : Aeneas.Std.Error) (post : α → Prop)
+theorem wp_liftRustM_fail (e : HaxLean.Aeneas.Std.Error) (post : α → Prop)
     (epost : EStack⟨Error → Prop, Unit → Prop⟩) :
     wp (liftRustM (.fail e) : RustOracleComp spec α) post epost ↔ epost.1 (errorOfHax e) := by
   simp [ExceptT.wp_apply_eq]
@@ -87,7 +87,7 @@ postcondition, when every error kind allowed by the hax-lean exception postcondi
 through `errorOfHax`, by the panic postcondition. The divergence postcondition is arbitrary:
 hax-lean's interpretation is total, so a triple excludes divergence. -/
 theorem triple_liftRustM {x : RustM α} {pre : Prop} {post : α → Prop}
-    {epostH : Aeneas.Std.Error → Prop} {epost : EStack⟨Error → Prop, Unit → Prop⟩}
+    {epostH : HaxLean.Aeneas.Std.Error → Prop} {epost : EStack⟨Error → Prop, Unit → Prop⟩}
     (h : Triple x pre post epostH) (hE : ∀ e, epostH e → epost.1 (errorOfHax e)) :
     Triple (liftRustM x : RustOracleComp spec α) pre post epost := by
   refine ⟨fun hp => ?_⟩

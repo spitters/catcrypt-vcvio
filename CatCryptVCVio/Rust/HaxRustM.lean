@@ -13,7 +13,7 @@ public import VCVio.OracleComp.Coercions.SubSpec.Basic
 # hax-lean's `RustM` inside `RustOracleComp`
 
 hax-lean reads extracted Rust code into the deterministic result monad `RustM`
-(`Aeneas.Std.RustM`: a value, a failure or divergence). `RustOracleComp spec` is the monad of
+(`HaxLean.Aeneas.Std.RustM`: a value, a failure or divergence). `RustOracleComp spec` is the monad of
 Rust code with access to the oracles of `spec`. This module lifts the former into the latter,
 so that a deterministic extracted function is a term of `RustOracleComp spec` for every `spec`.
 
@@ -52,7 +52,7 @@ namespace CatCrypt.VCVio.Rust
 /-- The error kinds of hax-lean as errors of `RustOracleComp`: `panic` to `panic` and `undef`
 to `undef`. -/
 @[expose]
-def errorOfHax : Aeneas.Std.Error → Error
+def errorOfHax : HaxLean.Aeneas.Std.Error → Error
   | .panic => .panic
   | .undef => .undef
 
@@ -84,7 +84,7 @@ theorem liftRustM_ok (v : α) :
 
 /-- A failure lifts to `fail` at the corresponding error kind. -/
 @[simp]
-theorem liftRustM_fail (e : Aeneas.Std.Error) :
+theorem liftRustM_fail (e : HaxLean.Aeneas.Std.Error) :
     (liftRustM (.fail e) : RustOracleComp spec α) = RustOracleComp.fail (errorOfHax e) := rfl
 
 /-- Divergence lifts to `div`. -/

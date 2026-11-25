@@ -45,7 +45,7 @@ theorem incrIndex_panicFreeOn : UCMonad.RustMBridge.PanicFreeOn IncrIndexPre inc
   | ok v => exact ⟨v, rfl⟩
   | fail e =>
     rw [h] at hw
-    change (Lean.Order.bot : Aeneas.Std.Error → Prop) e at hw
+    change (Lean.Order.bot : HaxLean.Aeneas.Std.Error → Prop) e at hw
     simp_all
   | div => rw [h] at hw; exact hw.elim
 

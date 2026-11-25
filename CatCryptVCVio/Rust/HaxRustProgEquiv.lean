@@ -48,10 +48,10 @@ open PFunctor
 
 /-- An error of `RustOracleComp` is a hax error when it is the image of a hax-lean error under
 `errorOfHax`. -/
-def Error.IsHax (e : Error) : Prop := ∃ e' : Aeneas.Std.Error, errorOfHax e' = e
+def Error.IsHax (e : Error) : Prop := ∃ e' : HaxLean.Aeneas.Std.Error, errorOfHax e' = e
 
 /-- Every image of `errorOfHax` is a hax error. -/
-theorem Error.isHax_errorOfHax (e : Aeneas.Std.Error) : Error.IsHax (errorOfHax e) :=
+theorem Error.isHax_errorOfHax (e : HaxLean.Aeneas.Std.Error) : Error.IsHax (errorOfHax e) :=
   ⟨e, rfl⟩
 
 namespace RustProg
