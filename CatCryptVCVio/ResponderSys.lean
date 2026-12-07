@@ -38,7 +38,7 @@ through `ResponderSys.absorb`.
   the lift of VCVio's wired run `OracleStrategy.iterateAgainst A R`
 * `adv_toSys` — the advantage of an environment built from a strategy and a `ProbComp`
   distinguisher between two translated responders is the gap of VCVio's output masses
-* `gap_iterateAgainst_le_of_realizes` — a realization bound between two translated responders
+* `gap_iterateAgainst_le_of_indist` — a realization bound between two translated responders
   bounds the VCVio-side distinguishing gap of every strategy
 * `ofSys_toSys_answerKernel` — translating a stateful handler to a system and back gives the
   kernel of the handler's responder
@@ -169,10 +169,10 @@ theorem adv_toSys (R₁ R₂ : ProbResponder spec) [R₁.IsExecutable] [R₂.IsE
 
 /-- A realization bound between two translated responders bounds the gap of VCVio's games of
 every strategy and `ProbComp` distinguisher. -/
-theorem gap_iterateAgainst_le_of_realizes (R₁ R₂ : ProbResponder spec) [R₁.IsExecutable]
+theorem gap_iterateAgainst_le_of_indist (R₁ R₂ : ProbResponder spec) [R₁.IsExecutable]
     [R₂.IsExecutable] (r₁ : R₁.State) (r₂ : R₂.State)
     (bound : (ζ : Type) → Env (Strat ζ spec.Domain (Answer spec)) ζ → ℝ≥0∞)
-    (h : Realizes (toSys R₁ r₁) (toSys R₂ r₂) bound)
+    (h : Indist (toSys R₁ r₁) (toSys R₂ r₂) bound)
     (A : OracleStrategy S spec) (s₀ : S) (n : ℕ) (D : S → ProbComp Bool) :
     absDiff (𝒟[game R₁ A r₁ s₀ n D] {true}) (𝒟[game R₂ A r₂ s₀ n D] {true}) ≤
       bound S (toEnv A s₀ n D) := by

@@ -14,7 +14,7 @@ public import VCVio.ProgramLogic.Relational.Basic
 # Game-language hops as VCVio statements
 
 A hop of the game language is a realization
-`Realizes (G.game ρ enc).sys (G'.game ρ enc).sys bound` between the reactive systems of two
+`Indist (G.game ρ enc).sys (G'.game ρ enc).sys bound` between the reactive systems of two
 games. This module states its VCVio form. A game becomes a stateful query implementation of the
 calls `cvSpec I` over the draws `sampleSpec S` (`Pkg.sysImpl`, `Pkg.vcvRun`), the draws carry the
 answer measures of their distributions (`sampleAnswerMeasure`), and an adversary is a VCVio
@@ -35,7 +35,7 @@ computation `OracleComp (cvSpec I) Bool`.
 
 * `prTrue_view_eq_vcvRun` — the acceptance probability of `advStrat A n` against the system of a
   game is the mass at `true` of `Pkg.vcvRun`
-* `vcvGap_le_of_realizes` — a hop bounds the VCVio gap of every adversary
+* `vcvGap_le_of_indist` — a hop bounds the VCVio gap of every adversary
 * `Pkg.representedBy_of_step` — a state relation kept by each call, as VCVio relational
   triples, gives `Pkg.RepresentedBy`
 * `vcvGap_le_of_representedBy` — a hop between the games of two represented handlers bounds the
@@ -329,9 +329,9 @@ theorem prTrue_view_eq_vcvRun [Inhabited (CvCall I)] (ρ : ParamVal) (enc : Expo
 /-- **A hop as a VCVio bound.** A realization between two games with bound `bound` bounds, for
 every VCVio adversary with at most `n` queries, the gap of the masses at `true` of its two
 games by `bound` at the environment `advStrat A n`. -/
-theorem vcvGap_le_of_realizes [Inhabited (CvCall I)] (ρ : ParamVal) (enc : ExportEnc S I)
+theorem vcvGap_le_of_indist [Inhabited (CvCall I)] (ρ : ParamVal) (enc : ExportEnc S I)
     (G G' : Game S I) (bound : CvBound I)
-    (h : Realizes (G.game ρ enc).sys (G'.game ρ enc).sys bound)
+    (h : Indist (G.game ρ enc).sys (G'.game ρ enc).sys bound)
     (A : OracleComp (cvSpec I) Bool) (n : ℕ) (hA : IsTotalQueryBound A n) :
     absDiff (𝒟[G.vcvRun ρ enc A] {true}) (𝒟[G'.vcvRun ρ enc A] {true}) ≤
       bound _ (advStrat A n) := by
@@ -418,7 +418,7 @@ and the games realize one another with bound `bound`, the gap of the handlers ag
 adversary with at most `n` queries is at most `bound` at `advStrat A n`. -/
 theorem vcvGap_le_of_representedBy [Inhabited (CvCall I)] (ρ : ParamVal) (enc : ExportEnc S I)
     (G G' : Game S I) (bound : CvBound I)
-    (hGG' : Realizes (G.game ρ enc).sys (G'.game ρ enc).sys bound)
+    (hGG' : Indist (G.game ρ enc).sys (G'.game ρ enc).sys bound)
     {ι ι' σ σ' : Type} {spec : OracleSpec.{0, 0} ι} {spec' : OracleSpec.{0, 0} ι'}
     [spec.AnswerMeasure] [spec'.AnswerMeasure]
     (h : QueryImpl (cvSpec I) (StateT σ (OracleComp spec))) (s₀ : σ)
@@ -428,7 +428,7 @@ theorem vcvGap_le_of_representedBy [Inhabited (CvCall I)] (ρ : ParamVal) (enc :
     absDiff (𝒟[(simulateQ h A).run' s₀] {true}) (𝒟[(simulateQ h' A).run' s₀'] {true}) ≤
       bound _ (advStrat A n) := by
   rw [hr A, hr' A]
-  exact vcvGap_le_of_realizes ρ enc G G' bound hGG' A n hA
+  exact vcvGap_le_of_indist ρ enc G G' bound hGG' A n hA
 
 /-! ## A worked use -/
 
@@ -439,7 +439,7 @@ theorem vcvGap_eq_zero_of_eagerize [Inhabited (CvCall I)] (ρ : ParamVal) (enc :
     {σ : EagerSpec} {G G' : Game S I} (h : eagerize σ G = some G')
     (A : OracleComp (cvSpec I) Bool) (n : ℕ) (hA : IsTotalQueryBound A n) :
     absDiff (𝒟[G.vcvRun ρ enc A] {true}) (𝒟[G'.vcvRun ρ enc A] {true}) = 0 := by
-  have h0 := vcvGap_le_of_realizes ρ enc G G' _ (eagerize_sound ρ enc henc h) A n hA
+  have h0 := vcvGap_le_of_indist ρ enc G G' _ (eagerize_sound ρ enc henc h) A n hA
   exact le_antisymm h0 (by simp)
 
 end CatCrypt.GameLang
