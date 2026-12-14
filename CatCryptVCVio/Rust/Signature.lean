@@ -90,13 +90,14 @@ def liftOracleComp (oa : OracleComp spec α) : RustProg spec α :=
 
 /-- The handler of Rust's effects in `RustOracleComp spec`: failure at `e` is a panic with
 error `e`, and divergence is divergence. -/
-def rustHandler : Handler (RustOracleComp spec) rustSig
-  | .inl e => RustOracleComp.fail e
-  | .inr _ => RustOracleComp.div
+def rustHandler : Handler (RustOracleComp spec) rustSig where
+  toFun
+    | .inl e => RustOracleComp.fail e
+    | .inr _ => RustOracleComp.div
 
 /-- The handler of oracle queries in `RustOracleComp spec`: the lifted query. -/
-def oracleHandler : Handler (RustOracleComp spec) spec.toPFunctor :=
-  fun t => liftM (OracleComp.ofFreeM (FreeM.lift (P := spec.toPFunctor) t))
+def oracleHandler : Handler (RustOracleComp spec) spec.toPFunctor where
+  toFun t := liftM (OracleComp.ofFreeM (FreeM.lift (P := spec.toPFunctor) t))
 
 /-- The handler of the full signature in `RustOracleComp spec`. -/
 def handler : Handler (RustOracleComp spec) (rustSig + spec.toPFunctor) :=
@@ -231,8 +232,8 @@ variable {ι : Type} {spec : OracleSpec ι} {α β : Type}
 /-- The handler of the full signature in `OptionT (OracleComp spec)`: failure and divergence
 are both `failure`, and a query is the lifted query. -/
 def failHandler : Handler (OptionT (OracleComp spec)) (rustSig + spec.toPFunctor) :=
-  Handler.sum (fun _ => failure)
-    (fun t => liftM (OracleComp.ofFreeM (FreeM.lift (P := spec.toPFunctor) t)))
+  Handler.sum ⟨fun _ => failure⟩
+    ⟨fun t => liftM (OracleComp.ofFreeM (FreeM.lift (P := spec.toPFunctor) t))⟩
 
 /-- The interpretation of Rust programs in `OptionT (OracleComp spec)`. -/
 def interpFail (p : RustProg spec α) : OptionT (OracleComp spec) α :=
@@ -241,8 +242,8 @@ def interpFail (p : RustProg spec α) : OptionT (OracleComp spec) α :=
 /-- The failure-only handler is `handler` followed by `RustOracleComp.toOptionT`. -/
 theorem failHandler_eq :
     (failHandler : Handler (OptionT (OracleComp spec)) (rustSig + spec.toPFunctor)) =
-      fun a => RustOracleComp.toOptionT (handler a) := by
-  funext a
+      ⟨fun a => RustOracleComp.toOptionT (handler a)⟩ := by
+  ext a
   rcases a with (_ | _) | _ <;> rfl
 
 /-- The failure-only interpretation is the interpretation into `RustOracleComp spec` followed

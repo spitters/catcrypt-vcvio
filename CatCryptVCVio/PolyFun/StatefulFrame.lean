@@ -81,8 +81,9 @@ theorem runPT_localAlong_of_embed {S S' : Type u} {T : Type*} (h : Stateful m S 
   rw [runPT_apply] at hA ⊢
   rw [← Stateful.run_map_eq_of_apply_map_eq h h' (emb t) (hemb t) x s]
   have hc := (LERelCompat.le_iff_rel _ _).2
-    (WP.wp_consequence (h.run x s) (fun r => post r.1 r.2)
-      (fun r => sep (post r.1) R (emb t r.2)) epost (fun r hr => hsep_intro _ _ _ _ hr hR)) hA
+    (WP.wp_monotone_post (x := h.run x s) (post := fun r => post r.1 r.2)
+      (post' := fun r => sep (post r.1) R (emb t r.2)) (eposts := epost)
+      (fun r hr => hsep_intro _ _ _ _ hr hR)) hA
   exact (LERelCompat.le_iff_rel _ _).2 (WPMonad.map_le_wp_map (Prod.map _root_.id (emb t))
     (h.run x s) (fun r => sep (post r.1) R r.2) epost) hc
 
@@ -104,17 +105,19 @@ def sepSnd (A : S → Prop) (F : T → Prop) : T × S → Prop := fun st => F st
 original program run through the left requests of `sum f g`. -/
 theorem runPT_sum_mapLens_inl (f : Stateful m S P) (g : Stateful m T Q) (x : FreeM P α) :
     runPT (Stateful.sum f g) (x.mapLens Lens.inl) =
-      runPT (fun a => Stateful.sum f g (.inl a)) x := by
+      runPT ⟨fun a => Stateful.sum f g (.inl a)⟩ x := by
   unfold runPT
-  rw [Handler.liftM_mapLens_inl_eq_of_apply _ _ (fun _ => rfl) x]
+  rw [Handler.liftM_mapLens_inl_eq_of_apply _ ⟨fun a => Stateful.sum f g (.inl a)⟩
+    (fun _ => rfl) x]
 
 /-- A program relabelled along `Lens.inr` and run through `sum f g` is observed as the
 original program run through the right requests of `sum f g`. -/
 theorem runPT_sum_mapLens_inr (f : Stateful m S P) (g : Stateful m T Q) (x : FreeM Q α) :
     runPT (Stateful.sum f g) (x.mapLens Lens.inr) =
-      runPT (fun b => Stateful.sum f g (.inr b)) x := by
+      runPT ⟨fun b => Stateful.sum f g (.inr b)⟩ x := by
   unfold runPT
-  rw [Handler.liftM_mapLens_inr_eq_of_apply _ _ (fun _ => rfl) x]
+  rw [Handler.liftM_mapLens_inr_eq_of_apply _ ⟨fun b => Stateful.sum f g (.inr b)⟩
+    (fun _ => rfl) x]
 
 /-- **Locality of the left summand.** A program over `P`, relabelled into `P + Q` and run
 through `sum f g`, is local along `sepFst` with respect to the program run through `f`. -/
@@ -122,7 +125,8 @@ theorem runPT_sum_inl_localAlong (f : Stateful m S P) (g : Stateful m T Q) (x : 
     XCorePT.LocalAlong sepFst (fun _ => True) (runPT f x)
       (runPT (Stateful.sum f g) (x.mapLens Lens.inl)) := by
   rw [runPT_sum_mapLens_inl]
-  exact runPT_localAlong_of_embed f _ (fun t s => (s, t)) (fun _ _ _ => rfl) sepFst
+  exact runPT_localAlong_of_embed f ⟨fun a => Stateful.sum f g (.inl a)⟩ (fun t s => (s, t))
+    (fun _ _ _ => rfl) sepFst
     (fun _ _ st hst => ⟨st.1, st.2, rfl, hst⟩) (fun _ _ _ _ hA hF => ⟨hA, hF⟩) x
 
 /-- **Locality of the right summand.** A program over `Q`, relabelled into `P + Q` and run
@@ -131,7 +135,8 @@ theorem runPT_sum_inr_localAlong (f : Stateful m S P) (g : Stateful m T Q) (x : 
     XCorePT.LocalAlong sepSnd (fun _ => True) (runPT g x)
       (runPT (Stateful.sum f g) (x.mapLens Lens.inr)) := by
   rw [runPT_sum_mapLens_inr]
-  exact runPT_localAlong_of_embed g _ (fun s t => (s, t)) (fun _ _ _ => rfl) sepSnd
+  exact runPT_localAlong_of_embed g ⟨fun b => Stateful.sum f g (.inr b)⟩ (fun s t => (s, t))
+    (fun _ _ _ => rfl) sepSnd
     (fun _ _ st hst => ⟨st.2, st.1, rfl, hst.2, hst.1⟩) (fun _ _ _ _ hA hF => ⟨hF, hA⟩) x
 
 /-- **The frame rule of the left summand.** From `{A} f.run x {B}` conclude

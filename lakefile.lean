@@ -26,7 +26,7 @@ require catcryptCore from git
   "https://github.com/spitters/CatCrypt-core.git" @ "main"
 
 require VCVio from git
-  "https://github.com/Verified-zkEVM/VCV-io" @ "f1e63c780de398fb62206dd5890f27e1ad64e0e6"
+  "https://github.com/Verified-zkEVM/VCV-io" @ "17c73b97c70fcc7fb5c1a2e6dfef3d6127221579"
 
 -- mathlib last so its pinned transitive deps win, matching the shared olean cache.
 require mathlib from git

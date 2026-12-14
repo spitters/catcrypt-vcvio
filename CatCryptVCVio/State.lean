@@ -56,9 +56,10 @@ def heapStateSpec : OracleSpec HeapOp
 
 /-- Canonical interpretation of heap ops in `StateT Heap SDistr`. Reading a
     location returns `h.get l` without changing the heap; writing sets it. -/
-noncomputable def heapHandler : QueryImpl heapStateSpec (StateT Heap SDistr)
-  | .getL l => StateT.mk fun h => SDistr.pure (h.get l, h)
-  | .putL l v => StateT.mk fun h => SDistr.pure ((), h.set l v)
+noncomputable def heapHandler : QueryImpl heapStateSpec (StateT Heap SDistr) where
+  toFun
+    | .getL l => StateT.mk fun h => SDistr.pure (h.get l, h)
+    | .putL l v => StateT.mk fun h => SDistr.pure ((), h.set l v)
 
 /-! ## runState: OracleComp heapStateSpec ⇒ SPComp -/
 

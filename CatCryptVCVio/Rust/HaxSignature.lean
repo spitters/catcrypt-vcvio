@@ -114,10 +114,11 @@ variable {spec₀ : OracleSpec PEmpty}
 /-- The handler of the full signature in `RustM` at an oracle spec over the empty index type:
 failure at `e` is `.fail (haxOfError e)`, divergence is `.div`, and there are no queries. -/
 def haxHandler : Handler RustM (rustSig + spec₀.toPFunctor) :=
-  Handler.sum (fun a => match a with
-    | .inl e => .fail (haxOfError e)
-    | .inr _ => .div)
-    (fun t => PEmpty.elim t)
+  Handler.sum
+    ⟨fun a => match a with
+      | .inl e => .fail (haxOfError e)
+      | .inr _ => .div⟩
+    ⟨fun t => PEmpty.elim t⟩
 
 /-- The interpretation of Rust programs without oracles into `RustM`. -/
 def interpHax (p : RustProg spec₀ α) : RustM α :=

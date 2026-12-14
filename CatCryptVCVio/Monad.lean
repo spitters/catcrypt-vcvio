@@ -153,8 +153,8 @@ theorem evalDist_sdistr_uniform_fin (n : ℕ) :
 
 /-- The handler answering the uniform query `n` of `unifSpec` with the uniform
     sub-distribution on `Fin (n + 1)`. -/
-noncomputable def unifImpl : QueryImpl unifSpec SDistr :=
-  fun n => SDistr.uniform (Fin (n + 1))
+noncomputable def unifImpl : QueryImpl unifSpec SDistr where
+  toFun n := SDistr.uniform (Fin (n + 1))
 
 /-- Interpret VCVio's `ProbComp` in `SDistr`: each uniform query is answered by
     `SDistr.uniform`. -/
