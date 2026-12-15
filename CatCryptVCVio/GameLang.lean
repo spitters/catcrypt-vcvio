@@ -141,9 +141,10 @@ variable {σ : Type}
 
 /-- The query implementation of a body in `StateT σ PMF`: a draw is sampled from its
 distribution, an imported call `q` asks the stateful oracle `O`. -/
-def vcvImpl (O : σ → Imp.Q → PMF (Imp.A × σ)) : QueryImpl (langSpec S Imp) (StateT σ PMF)
-  | .inl d => fun s => (Draw.dist d).bind fun v => PMF.pure (v, s)
-  | .inr q => fun s => O s q
+def vcvImpl (O : σ → Imp.Q → PMF (Imp.A × σ)) : QueryImpl (langSpec S Imp) (StateT σ PMF) where
+  toFun
+    | .inl d => fun s => (Draw.dist d).bind fun v => PMF.pure (v, s)
+    | .inr q => fun s => O s q
 
 /-- A draw from `μ` paired with the state `s`, then mapped by `g`, as a draw followed by the
 monadic map. -/
@@ -193,14 +194,15 @@ the denotation, the call program of the instance as a VCVio computation, decodes
 the events by `enc`, and moves the state as `Pkg.den` does; a call of an instance that is not
 available yields. -/
 def Pkg.toQueryImpl (ρ : ParamVal) (enc : ExportEnc S I) (P : Pkg S Imp I) :
-    QueryImpl (exportSpec I) (StateT (DenSt S) (OracleComp (langSpec S Imp)))
-  | ⟨o, i, x⟩ => fun st =>
-    match P.inst? ρ st.avail o (enc.idx o i) with
-    | none => pure (((.yield : CvRet (I.Res o)), []), st)
-    | some (ι, xs, b) =>
-      (fun r => ((r.1.1.map (enc.res o), r.2.2.map fun ev => enc.ev ev.1 ev.2),
-          st.after ι r.1.2 r.2.1)) <$>
-        (Prog.toOracleComp ρ (P.callProg ρ st.started ι xs (enc.arg o x) b)).run (st.mem, [])
+    QueryImpl (exportSpec I) (StateT (DenSt S) (OracleComp (langSpec S Imp))) where
+  toFun
+    | ⟨o, i, x⟩ => fun st =>
+      match P.inst? ρ st.avail o (enc.idx o i) with
+      | none => pure (((.yield : CvRet (I.Res o)), []), st)
+      | some (ι, xs, b) =>
+        (fun r => ((r.1.1.map (enc.res o), r.2.2.map fun ev => enc.ev ev.1 ev.2),
+            st.after ι r.1.2 r.2.1)) <$>
+          (Prog.toOracleComp ρ (P.callProg ρ st.started ι xs (enc.arg o x) b)).run (st.mem, [])
 
 /-- Mapping a draw followed by a returned function of its result is mapping the draw by the
 composite. -/

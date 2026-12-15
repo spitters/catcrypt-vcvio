@@ -91,8 +91,8 @@ variable {ιI ιM ιE ιF : Type u}
     substituted for its queries via `simulateQ`. This is `p ∘ q` in SSP
     notation. Defined directly on `simulateQ` (not `QueryImpl.compose`) to avoid
     upstream's universe-0 restriction on the middle spec. -/
-noncomputable def link (p : PkgImpl I M) (q : PkgImpl M E) : PkgImpl I E :=
-  fun t => simulateQ p (q t)
+noncomputable def link (p : PkgImpl I M) (q : PkgImpl M E) : PkgImpl I E where
+  toFun t := simulateQ p (q t)
 
 @[simp] theorem link_apply (p : PkgImpl I M) (q : PkgImpl M E) (t : ιE) :
     link p q t = simulateQ p (q t) := rfl
@@ -102,14 +102,14 @@ noncomputable def link (p : PkgImpl I M) (q : PkgImpl M E) : PkgImpl I E :=
 /-- Left-unit: linking with the identity on the middle interface is a no-op.
     This follows from upstream's `simulateQ_id'`. -/
 @[simp] theorem link_id_left (q : PkgImpl M E) : link (id' M) q = q := by
-  funext t
+  refine QueryImpl.ext fun t => ?_
   show simulateQ (QueryImpl.id' M) (q t) = q t
   simp
 
 /-- Right-unit: post-composing with the identity on the exports is a no-op.
     The identity package forwards every query, so `simulateQ p` on it is `p`. -/
 @[simp] theorem link_id_right (p : PkgImpl I M) : link p (id' M) = p := by
-  funext t
+  refine QueryImpl.ext fun t => ?_
   show simulateQ p (QueryImpl.id' M t) = p t
   simp
 
@@ -137,7 +137,7 @@ theorem simulateQ_simulateQ (p : PkgImpl I M) (q : PkgImpl M E)
     `simulateQ` is a monad morphism, so composition commutes appropriately. -/
 theorem link_assoc (p : PkgImpl I M) (q : PkgImpl M E) (r : PkgImpl E F) :
     link p (link q r) = link (link p q) r := by
-  funext t
+  refine QueryImpl.ext fun t => ?_
   exact simulateQ_simulateQ p q (r t)
 
 end PkgImpl

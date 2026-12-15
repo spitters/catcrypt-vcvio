@@ -131,9 +131,10 @@ def toOracleComp {α : Type} (x : FreeM (AdvSig D R) α) (h : IsUnifRand x) :
 
 /-- The query implementation in `StateT S PMF`: a uniform query `inl n` samples uniformly from
 `Fin (n + 1)`, an oracle query `inr d` asks the stateful oracle `O`. -/
-def advImpl {S : Type} (O : S → D → PMF (R × S)) : QueryImpl (advSpec D R) (StateT S PMF)
-  | .inl n => fun s => (PMF.uniformFintype (Fin (n + 1))).bind fun b => PMF.pure (b, s)
-  | .inr d => fun s => O s d
+def advImpl {S : Type} (O : S → D → PMF (R × S)) : QueryImpl (advSpec D R) (StateT S PMF) where
+  toFun
+    | .inl n => fun s => (PMF.uniformFintype (Fin (n + 1))).bind fun b => PMF.pure (b, s)
+    | .inr d => fun s => O s d
 
 /-- Interpreting the tree of `oc` by `runHandler O` is simulating `oc` by `advImpl O`. -/
 theorem liftM_runHandler_ofOracleComp {S α : Type} (O : S → D → PMF (R × S))

@@ -73,17 +73,18 @@ instance sampleAnswerMeasure : OracleSpec.AnswerMeasure (sampleSpec S) :=
 blocked call is refused, and an answered call runs `Pkg.toQueryImpl` and moves the configuration
 as `CvGame.ans` does. -/
 def Pkg.sysImpl (ρ : ParamVal) (enc : ExportEnc S I) (P : Pkg S Imp I) :
-    QueryImpl (cvSpec I) (StateT (CvConf (P.den ρ enc).skel) (OracleComp (langSpec S Imp))) :=
-  fun a c =>
+    QueryImpl (cvSpec I) (StateT (CvConf (P.den ρ enc).skel) (OracleComp (langSpec S Imp))) where
+  toFun a c :=
     if (P.den ρ enc).skel.blocked c a then pure ((none, []), c)
     else (fun r => Prod.swap ((P.den ρ enc).skel.ans c a (r.2, r.1.1, r.1.2))) <$>
       (P.toQueryImpl ρ enc a).run c.st
 
 /-- The specification of a game has no imported call: its computations are computations over
 the draws. -/
-def closeImp : QueryImpl (langSpec S (ImpSig.empty S)) (OracleComp (sampleSpec S))
-  | .inl d => liftM ((sampleSpec S).query d)
-  | .inr q => q.elim
+def closeImp : QueryImpl (langSpec S (ImpSig.empty S)) (OracleComp (sampleSpec S)) where
+  toFun
+    | .inl d => liftM ((sampleSpec S).query d)
+    | .inr q => q.elim
 
 /-- The VCVio game of the adversary `A` against the game `G`: `A` simulated by `Pkg.sysImpl`
 from the initial configuration, as a computation over the draws. -/
@@ -110,12 +111,14 @@ def advStrat [Inhabited (CvCall I)] (A : OracleComp (cvSpec I) Bool) (n : ℕ) :
 /-! ## Measure semantics of the draws as probability mass functions -/
 
 /-- The draws of a computation answered by their distributions, in `PMF`. -/
-def drawImpl : QueryImpl (sampleSpec S) PMF := fun d => Draw.dist d
+def drawImpl : QueryImpl (sampleSpec S) PMF where
+  toFun d := Draw.dist d
 
 /-- A computation over the draws of a body without imports, in `PMF`. -/
-def langImpl : QueryImpl (langSpec S (ImpSig.empty S)) PMF
-  | .inl d => Draw.dist d
-  | .inr q => q.elim
+def langImpl : QueryImpl (langSpec S (ImpSig.empty S)) PMF where
+  toFun
+    | .inl d => Draw.dist d
+    | .inr q => q.elim
 
 /-- The `PMF` semantics of a computation over the draws. -/
 def semPMF {α : Type} (x : OracleComp (sampleSpec S) α) : PMF α := simulateQ drawImpl x
@@ -124,7 +127,7 @@ def semPMF {α : Type} (x : OracleComp (sampleSpec S) α) : PMF α := simulateQ 
 theorem simulateQ_langImpl_eq {α : Type} (y : OracleComp (langSpec S (ImpSig.empty S)) α) :
     simulateQ langImpl y = semPMF (simulateQ closeImp y) := by
   rw [semPMF, ← QueryImpl.simulateQ_compose]
-  refine congrArg (simulateQ · y) (funext fun t => ?_)
+  refine congrArg (simulateQ · y) (QueryImpl.ext fun t => ?_)
   cases t with
   | inl d =>
     simp only [QueryImpl.compose, closeImp, langImpl, drawImpl, simulateQ_spec_query]
@@ -352,8 +355,8 @@ def Pkg.RepresentedBy (ρ : ParamVal) (enc : ExportEnc S I) (G : Game S I) {ι �
 computation over the draws is the new answer. -/
 def simImpl {ι σ : Type} {spec : OracleSpec.{0, 0} ι}
     (h : QueryImpl spec (StateT σ (OracleComp (langSpec S (ImpSig.empty S))))) :
-    QueryImpl spec (StateT σ (OracleComp (sampleSpec S))) :=
-  fun a => StateT.mk fun s => simulateQ closeImp ((h a).run s)
+    QueryImpl spec (StateT σ (OracleComp (sampleSpec S))) where
+  toFun a := StateT.mk fun s => simulateQ closeImp ((h a).run s)
 
 /-- Running a stateful simulation through `closeImp` is simulating by the handler read through
 `closeImp`. -/
